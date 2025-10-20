@@ -1,0 +1,98 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Esperar character
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+
+-- Crear ScreenGui (si ya existe, no duplicar)
+local screenGui = playerGui:FindFirstChild("BluxHub")
+if not screenGui then
+    screenGui = Instance.new("ScreenGui")
+    screenGui.Name = "BluxHub"
+    screenGui.ResetOnSpawn = false
+    screenGui.Parent = playerGui
+
+    local frame = Instance.new("Frame")
+    frame.Name = "Frame"
+    frame.Size = UDim2.new(0, 220, 0, 200)
+    frame.Position = UDim2.new(0.05, 0, 0.28, 0)
+    frame.BackgroundColor3 = Color3.fromRGB(20, 20, 35)
+    frame.BorderSizePixel = 2
+    frame.Parent = screenGui
+
+    local title = Instance.new("TextLabel")
+    title.Name = "Title"
+    title.Text = "Blux Hub"
+    title.Size = UDim2.new(1,0,0,40)
+    title.BackgroundTransparency = 1
+    title.TextColor3 = Color3.fromRGB(0,200,255)
+    title.Font = Enum.Font.GothamBold
+    title.TextSize = 22
+    title.Parent = frame
+
+    local function createButton(name, text, color, posY)
+        local btn = Instance.new("TextButton")
+        btn.Name = name
+        btn.Text = text
+        btn.Size = UDim2.new(0.9, 0, 0, 40)
+        btn.Position = UDim2.new(0.05, 0, posY, 0)
+        btn.BackgroundColor3 = color
+        btn.TextColor3 = Color3.new(1,1,1)
+        btn.Font = Enum.Font.Gotham
+        btn.TextSize = 20
+        btn.Parent = frame
+        return btn
+    end
+
+    createButton("AGR", "AGR", Color3.fromRGB(0,180,90), 0.27)
+    createButton("MNZ", "MNZ", Color3.fromRGB(200,50,50), 0.52)
+    createButton("TRAS", "TRAS", Color3.fromRGB(60,120,255), 0.77)
+end
+
+-- Referencias a botones
+local frame = screenGui:WaitForChild("Frame")
+local agrBtn = frame:WaitForChild("AGR")
+local mnzBtn = frame:WaitForChild("MNZ")
+local trasBtn = frame:WaitForChild("TRAS")
+
+-- Asegurar valores de escala (R15)
+for _,prop in ipairs({"BodyDepthScale","BodyWidthScale","BodyHeightScale"}) do
+    if not humanoid:FindFirstChild(prop) then
+        local v = Instance.new("NumberValue")
+        v.Name = prop
+        v.Value = 1
+        v.Parent = humanoid
+    end
+end
+
+local scale = humanoid.BodyDepthScale.Value or 1
+local SCALE_STEP = 0.1
+local MIN_SCALE = 0.5
+local TELEPORT_OFFSET = Vector3.new(0,0,10)
+
+-- AGR
+agrBtn.MouseButton1Click:Connect(function()
+    scale = scale + SCALE_STEP
+    humanoid.BodyDepthScale.Value = scale
+    humanoid.BodyWidthScale.Value = scale
+    humanoid.BodyHeightScale.Value = scale
+end)
+
+-- MNZ
+mnzBtn.MouseButton1Click:Connect(function()
+    scale = math.max(MIN_SCALE, scale - SCALE_STEP)
+    humanoid.BodyDepthScale.Value = scale
+    humanoid.BodyWidthScale.Value = scale
+    humanoid.BodyHeightScale.Value = scale
+end)
+
+-- TRAS (teleportar adelante)
+trasBtn.MouseButton1Click:Connect(function()
+    character = player.Character or player.CharacterAdded:Wait()
+    local root = character:FindFirstChild("HumanoidRootPart")
+    if root then
+        root.CFrame = root.CFrame + TELEPORT_OFFSET
+    end
+end)
